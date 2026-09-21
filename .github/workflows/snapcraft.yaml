@@ -34,6 +34,7 @@ jobs:
           # Temporarily use the candidate channel until some hotfixes related to
           # arm64/armhf packaging repositories make their way into stable
           channel: 9.x/candidate
+          test: "true"
       - name: Upload snapcraft logs on failure
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
