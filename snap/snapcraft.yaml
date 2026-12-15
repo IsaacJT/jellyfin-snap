@@ -40,7 +40,7 @@ parts:
     stage-packages:
       - clinfo:${CRAFT_ARCH_BUILD_FOR}
       - fonts-noto-core:all
-      - jellyfin-ffmpeg7:${CRAFT_ARCH_BUILD_FOR}
+      - jellyfin-ffmpeg8:${CRAFT_ARCH_BUILD_FOR}
       - jellyfin-server:${CRAFT_ARCH_BUILD_FOR}
       - jellyfin-web:all
       - libavcodec-extra62:${CRAFT_ARCH_BUILD_FOR}
