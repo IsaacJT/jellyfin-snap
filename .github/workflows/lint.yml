@@ -27,3 +27,19 @@ jobs:
         run: sudo snap install craft-tidy --beta
       - name: Lint snap
         run: craft-tidy
+
+  workflows:
+    name: Lint GitHub workflows with actionlint and yamllint
+    runs-on: ubuntu-latest
+    steps:
+      # yamllint disable rule:line-length
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      # yamllint enable rule:line-length
+      - name: Install linters
+        run: |
+          sudo snap install actionlint
+          pipx install yamllint
+      - name: Run actionlint
+        run: actionlint
+      - name: Run yamllint
+        run: yamllint --strict --format github .github/
