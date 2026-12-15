@@ -32,28 +32,27 @@ package-repositories:
     suites: [resolute]
     components: [main]
     key-id: 4918AABC486CA052358D778D49023CD01DE21A7B
-    architectures:
-      - arm64
-      - amd64
+    architectures: [$CRAFT_ARCH_BUILD_FOR]
 
 parts:
   jellyfin:
     plugin: nil
     stage-packages:
+      - clinfo:${CRAFT_ARCH_BUILD_FOR}
+      - fonts-noto-core:all
+      - jellyfin-ffmpeg7:${CRAFT_ARCH_BUILD_FOR}
       - jellyfin-server:${CRAFT_ARCH_BUILD_FOR}
       - jellyfin-web:all
-      - jellyfin-ffmpeg7:${CRAFT_ARCH_BUILD_FOR}
-      - fonts-noto-core:all
-      - va-driver-all:${CRAFT_ARCH_BUILD_FOR}
-      - libavcodec62:${CRAFT_ARCH_BUILD_FOR}
       - libavcodec-extra62:${CRAFT_ARCH_BUILD_FOR}
+      - libavcodec62:${CRAFT_ARCH_BUILD_FOR}
+      - va-driver-all:${CRAFT_ARCH_BUILD_FOR}
       - vainfo:${CRAFT_ARCH_BUILD_FOR}
-      - clinfo:${CRAFT_ARCH_BUILD_FOR}
     # yamllint disable rule:line-length
     override-build: |
       craftctl default
       craftctl set grade="stable"
-      craftctl set version="$(apt-cache policy jellyfin-server | awk '/Candidate:/ {print $2}')"
+      craftctl set version="$(apt-cache policy jellyfin-server | \
+        awk '/Candidate:/ {print $2}')"
     # yamllint enable rule:line-length
     prime:
       - -usr/share/man
@@ -63,14 +62,12 @@ parts:
     plugin: nil
     stage-packages:
       - curl:${CRAFT_ARCH_BUILD_FOR}
-    prime:
-      - -usr/share/man
+    prime: [-usr/share/man]
 
   scripts:
     plugin: nil
     source: scripts
-    build-packages:
-      - shellcheck
+    build-packages: [shellcheck]
     override-build: |
       shellcheck "${CRAFT_PART_BUILD}"/*.sh
       install -Dm0755 "${CRAFT_PART_BUILD}"/*.sh \
@@ -79,50 +76,45 @@ parts:
 apps:
   vainfo:
     command: usr/bin/vainfo
-    extensions:
-      - gpu
+    extensions: [gpu]
     plugs:
       - opengl
-      - x11
       - wayland
-    # yamllint disable rule:line-length
+      - x11
+    # NOLINTBEGIN(style-line-length)
     environment: &_environment
       LD_LIBRARY_PATH: /usr/lib/jellyfin-ffmpeg/lib:$SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR:$SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/vdpau:$LD_LIBRARY_PATH
       LIBGL_DRIVERS_PATH: /usr/lib/jellyfin-ffmpeg/lib:/usr/lib/jellyfin-ffmpeg/lib/dri:$SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/dri:$LIBGL_DRIVERS_PATH
       LIBVA_DRIVERS_PATH: /usr/lib/jellyfin-ffmpeg/lib:/usr/lib/jellyfin-ffmpeg/lib/dri:$SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/dri:$LIBVA_DRIVERS_PATH
-      # yamllint enable rule:line-length
+      # NOLINTEND(style-line-length)
   ffmpeg:
     command: usr/lib/jellyfin-ffmpeg/ffmpeg
-    extensions:
-      - gpu
-    plugs:
-      - opengl
+    extensions: [gpu]
+    plugs: [opengl]
     environment: *_environment
   clinfo:
     command: usr/bin/clinfo
     environment: *_environment
-    extensions:
-      - gpu
-    plugs:
-      - opengl
+    extensions: [gpu]
+    plugs: [opengl]
   itrue-jellyfin:
     command: usr/local/bin/jellyfin.sh
     daemon: simple
     stop-timeout: 60s
     restart-condition: on-failure
-    extensions:
-      - gpu
+    extensions: [gpu]
     plugs:
+      - firewall-control
+      - home
+      - mount-observe
       - network
       - network-bind
-      - home
       - opengl
       - removable-media
-      - mount-observe
-      - firewall-control
     environment:
       <<: *_environment
       # Use jemalloc for reduced RAM usage as per /etc/defaults/jellyfin
+      # NOLINTNEXTLINE(style-line-length)
       LD_PRELOAD: "${SNAP}/usr/lib/${CRAFT_ARCH_TRIPLET_BUILD_FOR}/libjemalloc.so.2"
       # Disable glibc dynamic heap adjustment as per /etc/defaults/jellyfin
       MALLOC_TRIM_THRESHOLD_: "131072"
@@ -130,9 +122,8 @@ apps:
     # Reports the daemon's health to snapd via "snapctl set-health".
     command: usr/local/bin/check-health.sh
     daemon: oneshot
-    timer: 00:00-24:00/288  # roughly every 5 minutes
-    plugs:
-      - network
+    timer: 00:00-24:00/288 # roughly every 5 minutes
+    plugs: [network]
 
 layout:
   /usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pulseaudio:
@@ -163,7 +154,5 @@ layout:
 lint:
   ignore:
     # Custom libaries for jellyfin-ffmpeg
-    - library:
-        - usr/lib/jellyfin-ffmpeg/lib/*
-    - gpu:
-        - usr/lib/jellyfin-ffmpeg/lib/*
+    - library: [usr/lib/jellyfin-ffmpeg/lib/*]
+    - gpu: [usr/lib/jellyfin-ffmpeg/lib/*]
