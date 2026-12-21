@@ -33,7 +33,7 @@ jobs:
       # yamllint disable rule:line-length
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - id: build
-        uses: canonical/craft-actions/snapcraft/pack@18dd03ef9a20ef330dd3ca7b264bd45c6b892e9e
+        uses: canonical/craft-actions/snapcraft/pack@b7ae3483910f146566387ae54659c67aa3721b20
         with:
           # Temporarily use the candidate channel until some hotfixes related to
           # arm64/armhf packaging repositories make their way into stable
